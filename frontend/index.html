@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ParallelPulse – n-CPU Scheduling Simulator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>ParallelPulse</h1>
+  <p>Multi-CPU scheduling simulator &middot; Balanced Aging &amp; Least-Load (BALLS)</p>
+</header>
+
+<div class="layout">
+  <aside class="setup">
+    <section>
+      <h2>CPUs</h2>
+      <div class="stepper">
+        <button type="button" id="cpuDown" aria-label="Fewer CPUs">&minus;</button>
+        <input id="cpuCount" type="number" min="1" max="32" value="3" aria-label="Number of CPUs">
+        <button type="button" id="cpuUp" aria-label="More CPUs">+</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="row-head">
+        <h2>Processes</h2>
+        <select id="preset" aria-label="Load an example workload"></select>
+      </div>
+      <table class="jobs">
+        <thead><tr><th></th><th>Arrival</th><th>Burst</th><th></th></tr></thead>
+        <tbody id="jobRows"></tbody>
+      </table>
+      <button type="button" id="addJob" class="ghost">+ Add process</button>
+    </section>
+
+    <p id="err" role="alert" hidden></p>
+    <button type="button" id="run" class="primary">Run simulation</button>
+    <p class="note">Results update as you type. Times are whole units; one dispatch quantum = 1 unit.</p>
+  </aside>
+
+  <main>
+    <section id="stats" class="stats"></section>
+
+    <section class="block">
+      <h2>Timeline</h2>
+      <div id="gantt" class="gantt"></div>
+      <div class="scrub">
+        <button type="button" id="play" class="ghost" aria-label="Play">Play</button>
+        <input type="range" id="tick" min="0" max="0" value="0" aria-label="Time step">
+        <output id="tickLabel">t = 0</output>
+      </div>
+      <div id="inspect" class="inspect"></div>
+    </section>
+
+    <section class="block">
+      <h2>Per-process results</h2>
+      <div class="scroll">
+        <table class="results">
+          <thead><tr><th>Process</th><th>Arrival</th><th>Burst</th><th>Finished</th><th>Waiting</th><th>Turnaround</th></tr></thead>
+          <tbody id="results"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <details class="block">
+      <summary>How BALLS decides who runs</summary>
+      <ol>
+        <li>At every time unit, jobs that have arrived join one shared ready pool.</li>
+        <li>Each ready job gets a score: <code>2 &times; waiting &minus; remaining</code>. Higher wins; ties go to the earlier arrival, then the lower ID.</li>
+        <li>The best-scoring job goes to the idle CPU with the least busy time so far.</li>
+        <li>It runs for one unit and, if unfinished, goes back to the pool, where its waiting time keeps raising its score.</li>
+      </ol>
+      <p class="note">Assumes identical CPUs, CPU-bound jobs and no context-switch cost.</p>
+    </details>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
